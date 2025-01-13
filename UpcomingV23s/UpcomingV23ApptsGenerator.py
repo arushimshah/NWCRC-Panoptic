@@ -4,7 +4,10 @@ import openpyxl
 import pyodbc
 from openpyxl.styles import Alignment, Font
 
-connection = pyodbc.connect("Driver={SQL Server};Server=NWCRC-SQL;Database=PM360Db;UID=PM360User;PWD=ilove1980#")
+from ConnectionLoader import ConnectionLoader
+
+conn = ConnectionLoader()
+connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
 
 cursor.execute("SELECT FirstName + ' ' + LastName AS Name, StartTime AS AppointmentDateTime, StudySelection AS Study FROM (SELECT PatientId, StartTime, StudySelection, ROW_NUMBER() OVER (PARTITION BY PatientId ORDER BY StartTime) AS RowNumber FROM PatientAppointment WHERE CAST(StartTime AS DATE) >= CAST(GETDATE() AS DATE) AND (StudySelection LIKE '%GZBJ%' OR StudySelection LIKE 'GOA1') AND VisitIdList LIKE '%4238%' AND RowStatus = 'A' ) AS AllAppointments INNER JOIN Patient ON AllAppointments.PatientId = Patient.PatientId WHERE RowNumber = 1")

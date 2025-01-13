@@ -1,8 +1,9 @@
-import datetime
-
 import pyodbc
 
-connection = pyodbc.connect("Driver={SQL Server};Server=NWCRC-SQL;Database=PM360Db;UID=PM360User;PWD=ilove1980#")
+from ConnectionLoader import ConnectionLoader
+
+conn = ConnectionLoader()
+connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
 query = "EXEC sps_GetNewPatientTransportationAppointments @CompareDate=?"
 

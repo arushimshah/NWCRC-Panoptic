@@ -1,8 +1,11 @@
 import pyodbc
 
+from ConnectionLoader import ConnectionLoader
+
 
 def get_prescreen_count(date):
-    connection = pyodbc.connect("Driver={SQL Server};Server=NWCRC-SQL;Database=PM360Db;UID=PM360User;PWD=ilove1980#")
+    conn = ConnectionLoader()
+    connection = pyodbc.connect(conn.get_connection_string())
     cursor = connection.cursor()
 
     query = """SELECT COUNT(*)

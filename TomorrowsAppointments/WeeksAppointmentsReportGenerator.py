@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pyodbc
+
+from ConnectionLoader import ConnectionLoader
 from ExcelBook import ExcelBook
 
 
@@ -46,7 +48,8 @@ def archive_previous_file(filename):
         src_file.rename(new_path)
 
 
-connection = pyodbc.connect("Driver={SQL Server};Server=NWCRC-SQL;Database=PM360Db;UID=PM360User;PWD=ilove1980#")
+conn = ConnectionLoader()
+connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
 
 date = datetime.now()
