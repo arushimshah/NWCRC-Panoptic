@@ -20,3 +20,18 @@ This report details all the patients who have randomized in a study but do not h
 **Relevant Team:** Follow-up  
 **Run Frequency:** Weekly - Monday mornings  
 This report highlights all the V23 appointments for GZBJ and GOA1 as these are long visits, and we want to avoid scheduling multiple of them on the same days.
+
+## Case Load Report Generator
+**Relevant Team:** Leadership - Follow-up  
+**Run Frequency:** Weekly - Thursday mornings  
+This report shows how many patients, and in which protocols, each screener and coordinator has. This is used to determine who to assign new randomizations to.
+
+## Duplicate Patient Finder
+**Relevant Team:** Leadership
+**Run Frequency:** On Demand
+This very resource intensive report finds duplicate patients based on how similar first name, last name, phone number, email, and date of birth are.
+
+## Screen Report Builder
+**Relevant Team:** Recruitment
+**Run Frequency:** Monthly & and otherwise intermittantly  
+This report shows the progress of patients through their studies, their current status, what lead source they came from, and with what indication they came in. This is used to inform recruitment efforts.
