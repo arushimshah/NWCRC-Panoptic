@@ -38,11 +38,23 @@ def write_appointments(appointments):
         book.add_row(list(appointment))
         row += 1
 
+
+def archive_previous_file(filename):
+    destination = Path('./MorningAppointmentReportArchive/')
+    src_file = Path(filename)
+
+    if src_file.is_file():
+        new_path = destination / filename
+        src_file.rename(new_path)
+
+
 conn = ConnectionLoader()
 connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
 
-date = increment_date(datetime.now())
+date = datetime.now()
+archive_previous_file(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
+date = increment_date(date)
 
 book = ExcelBook()
 book.name_sheet(f'{date.strftime('%m-%d-%y')}')
