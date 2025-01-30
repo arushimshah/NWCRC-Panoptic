@@ -12,14 +12,14 @@ class ExcelBook:
 
     def add_header(self, date):
         self.sheet.append([f'Appointments for {date.strftime("%a %m/%d/%y")}'])
-        self.sheet.append(['Patient Name', 'Initials', 'Birth Year', 'Pickup Time', 'Start Time', 'Protocol', 'Coordinator', 'Rater', 'Visit', 'Comments', 'Labs'])
+        self.sheet.append(['Patient Name', 'Initials', 'Birth Year', 'Pickup Time', 'Start Time', 'Protocol', 'Coordinator', 'Rater', 'Visit', 'Comments', 'Labs', 'Coord Initial'])
 
     def add_row(self, row):
         self.sheet.append(row)
 
     def add_spacer_row(self, row_number):
         self.sheet.append([])
-        merge_str = 'A' + str(row_number) + ':K' + str(row_number)
+        merge_str = 'A' + str(row_number) + ':L' + str(row_number)
         self.sheet.merge_cells(merge_str)
         self.sheet['A' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
         self.sheet.row_dimensions[row_number].height = 5
@@ -45,10 +45,12 @@ class ExcelBook:
         self.sheet.column_dimensions['F'].width = 17
         self.sheet.column_dimensions['G'].width = 11
         self.sheet.column_dimensions['H'].width = 10
+        self.sheet.column_dimensions['I'].width = 14
+        self.sheet.column_dimensions['K'].width = 8
         self.sheet.column_dimensions['I'].width = 13
 
     def format_header(self):
-        self.sheet.merge_cells('A1:K1')
+        self.sheet.merge_cells('A1:L1')
         self.sheet['A1'].font = Font(bold=True, size=20)
         self.sheet['A1'].alignment = Alignment(horizontal='center', vertical='center')
         self.sheet['A2'].font = Font(bold=True)
@@ -62,6 +64,7 @@ class ExcelBook:
         self.sheet['I2'].font = Font(bold=True)
         self.sheet['J2'].font = Font(bold=True)
         self.sheet['K2'].font = Font(bold=True)
+        self.sheet['L2'].font = Font(bold=True)
 
     def format_date_rows(self):
         for cell in self.sheet['C']:
