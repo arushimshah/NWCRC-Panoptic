@@ -33,5 +33,10 @@ This very resource intensive report finds duplicate patients based on how simila
 
 ## Screen Report Builder
 **Relevant Team:** Recruitment
-**Run Frequency:** Monthly & and otherwise intermittantly  
+**Run Frequency:** Monthly & and otherwise intermittently  
 This report shows the progress of patients through their studies, their current status, what lead source they came from, and with what indication they came in. This is used to inform recruitment efforts.
+
+## New Patients Tomorrow
+**Relevant Team:** Lab  
+**Run Frequency:** Daily  
+This report is run by lab to keep track of the screens that occur during a given day.
