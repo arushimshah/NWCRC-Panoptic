@@ -45,3 +45,8 @@ This report is run by lab to keep track of the screens that occur during a given
 **Relevant Team:** Recruitment  
 **Run Frequency:** Daily  
 This report is run by recruitment to create a csv file of new patients to upload to textedly.
+
+## Leads Report
+**Relevant Team:** Recruitment  
+**Run Frequency:** On Demand  
+This report is run by recruitment, creates an excel sheet of all leads generated for the date range given by the user.
