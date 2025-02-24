@@ -170,6 +170,6 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
-daily_report.txt
+*.txt
 *.xlsx
 secrets.json
