@@ -27,12 +27,12 @@ This report highlights all the V23 appointments for GZBJ and GOA1 as these are l
 This report shows how many patients, and in which protocols, each screener and coordinator has. This is used to determine who to assign new randomizations to.
 
 ## Duplicate Patient Finder
-**Relevant Team:** Leadership
-**Run Frequency:** On Demand
+**Relevant Team:** Leadership  
+**Run Frequency:** On Demand  
 This very resource intensive report finds duplicate patients based on how similar first name, last name, phone number, email, and date of birth are.
 
 ## Screen Report Builder
-**Relevant Team:** Recruitment
+**Relevant Team:** Recruitment  
 **Run Frequency:** Monthly & and otherwise intermittently  
 This report shows the progress of patients through their studies, their current status, what lead source they came from, and with what indication they came in. This is used to inform recruitment efforts.
 
@@ -40,3 +40,8 @@ This report shows the progress of patients through their studies, their current 
 **Relevant Team:** Lab  
 **Run Frequency:** Daily  
 This report is run by lab to keep track of the screens that occur during a given day.
+
+## Contact Transfer
+**Relevant Team:** Recruitment  
+**Run Frequency:** Daily  
+This report is run by recruitment to create a csv file of new patients to upload to textedly.
