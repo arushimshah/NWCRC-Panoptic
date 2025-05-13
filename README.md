@@ -64,3 +64,9 @@ This report is run by recruitment to create a csv file of new patients to upload
 **Run Frequency:** On Demand  
 **EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
 This report is run by recruitment, creates an excel sheet of all leads generated for the date range given by the user.
+
+## Recruitment Reports
+**Relevant Team:** Recruitment, Dr. Khan, Kimberlee  
+**Run Frequency:** Weekly, Monthly  
+**EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
+There are two reports here, a monthly and a weekly. Runs for the prior period (month/week). Printed copies to be given to all people in relevant team. Weekly runs on Monday mornings, monthly on first workday of new month.
