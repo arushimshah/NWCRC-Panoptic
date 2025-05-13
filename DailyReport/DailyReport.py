@@ -52,7 +52,7 @@ if is_date_friday(next_date):
     next_date = increment_date(next_date)
 
 next_transport = get_transportation_for(next_date)
-while len(next_transport) == 0:
+while len(next_transport) <= 1:
     next_date = increment_date(runtime)
     next_transport = get_transportation_for(next_date)
 

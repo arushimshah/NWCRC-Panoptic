@@ -10,7 +10,7 @@ query = "EXEC sps_GetNewPatientTransportationAppointments @CompareDate=?"
 
 def process_patient(patient):
     if patient[2] is True or patient[3]:
-        return f'\t{patient[0].strip()} {patient[1].strip()} - Cancel/No-Show'
+        return f'\t{patient[0].strip()} {patient[1]} - Cancel/No-Show'
 
     if patient[1] is None:
         return f'\t{patient[0].strip()}'
