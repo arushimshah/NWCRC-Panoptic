@@ -1,101 +1,233 @@
 import os
+import re
+from datetime import datetime
 
 import openpyxl
 import pyodbc
+from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table
+
 from ConnectionLoader import ConnectionLoader
+
 
 conn = ConnectionLoader()
 connection = pyodbc.connect(conn.get_connection_string())
-
 cursor = connection.cursor()
 
-cursor.execute("SELECT PatientStudy.PatientId, FirstName, LastName, ProtocolNumber, ScreenDate, ItemValue, LabComment FROM PatientStudy INNER JOIN Patient ON PatientStudy.PatientId = Patient.PatientId INNER JOIN Protocol ON PatientStudy.ProtocolId = Protocol.ProtocolId INNER JOIN ApplicationList ON PatientStudy.StudyStatusId = ApplicationList.ApplicationListId WHERE CAST(ScreenDate AS DATE) >= '1/1/2024' AND Rollover = 0 ORDER BY ScreenDate")
-screens = cursor.fetchall()
 
-complete_screen = []
-for s in screens:
-    query = "SELECT IndicationName, LeadSourceName, DATEADD(DAY, DATEDIFF(DAY, 0, ReceivedDate), 0) AS ReceivedDate, ItemValue, IsCentral, IsLocal, IsDatabase FROM PatientIndication LEFT JOIN IndicationAdapter ON PatientIndication.IndicationId = IndicationAdapter.PM360IndicationId LEFT JOIN Indication ON IndicationAdapter.IndicationId = Indication.IndicationID LEFT JOIN LeadSourceAdapter ON PatientIndication.ReferralSourceId = LeadSourceAdapter.ReferralSourceId LEFT JOIN LeadSource on LeadSourceAdapter.LeadSourceId = LeadSource.LeadSourceId LEFT JOIN ApplicationList ON PatientIndication.ReferralSourceId = ApplicationList.ApplicationListId WHERE PatientId = {} AND PatientIndication.RowStatus = 'A' ORDER BY ReceivedDate DESC".format(s[0])
-    cursor.execute(query)
+class Patient:
+    def __init__(self, patient_id, name, protocol, screen_date, study_status, comment):
+        self.patient_id = patient_id
+        self.name = name
+        self.protocol = protocol
+        self.screen_date = screen_date
+        self.study_status = study_status
+        self.comment = comment
+        self.indication = None
 
-    indication = None
-    indications = cursor.fetchall()
-    for r in indications:
-        if r[2] <= s[4]:
-            indication = r
-            break
+    def set_indication(self, indication):
+        self.indication = indication
 
-    specific = ''
-    LCD = ''
-    if indication is not None:
-        lead_source = indication[1]
-        if indication[3] is not None and indication[3].startswith('TrialPartners - '):
-            specific = indication[3].replace('TrialPartners - ', '')
-        elif indication[3] is not None and indication[3].startswith('Autocruitment - '):
-            specific = indication[3].replace('Autocruitment - ', '')
-        elif indication[3] is not None and indication[3].startswith('StudyTeam - '):
-            specific = indication[3].replace('StudyTeam - ', '')
-        elif indication[3] is not None and indication[3].startswith('Facebook - '):
-            specific = indication[3].replace('Facebook - ', '')
-        elif indication[3] is not None and indication[3].startswith('Splash - '):
-            specific = indication[3].replace('Splash - ', '')
-        elif indication[3] is not None and indication[3].startswith('IQVIA - '):
-            specific = indication[3].replace('IQVIA - ', '')
-        elif indication[3] is not None and indication[3].startswith('Subjectwell - '):
-            specific = indication[3].replace('Subjectwell - ', '')
-        elif indication[3] is not None and indication[3].startswith('Clinlife - '):
-            specific = indication[3].replace('Clinlife - ', '')
-        elif indication[3] is not None and indication[3].startswith('Acurian - '):
-            specific = indication[3].replace('Acurian - ', '')
-        elif indication[3] is not None and indication[3].startswith('C6 - '):
-            specific = indication[3].replace('C6 - ', '')
-        elif indication[3] is not None and indication[3].startswith('Citeline - '):
-            specific = indication[3].replace('Citeline - ', '')
-        elif indication[3] is not None and indication[3].startswith('Landing Page - '):
-            specific = indication[3].replace('Landing Page - ', '')
-        elif indication[3] is not None and indication[3].startswith('SiteRX - '):
-            specific = indication[3].replace('SiteRX - ', '')
 
-        if indication[4] == 1:
-            LCD = 'Central'
-        elif indication[5] == 1:
-            LCD = 'Local'
-        elif indication[6] == 1:
-            LCD = 'Database'
+class Indication:
+    def __init__(self, name, source, received_date, specific, bucket):
+        self.name = name
+        self.source = source
+        self.received_date = received_date
+        self.specific = specific
+        self.bucket = bucket
 
-    if indication is not None:
-        complete_screen.append([s[1], s[2], indication[2], lead_source, specific, s[3], s[4], indication[0], LCD, s[5], s[6]])
-    else:
-        complete_screen.append([s[1], s[2], None, None, None, s[3], s[4], None, None, s[5], s[6]])
+    def parse_specific(self):
+        if self.specific is None:
+            self.specific = ''
+            return
+
+        if self.specific.startswith('TrialPartners - '):
+            self.specific = self.specific.replace('TrialPartners - ', '')
+        elif self.specific.startswith('Autocruitment - '):
+            self.specific = self.specific.replace('Autocruitment - ', '')
+        elif self.specific.startswith('StudyTeam - '):
+            self.specific = self.specific.replace('StudyTeam - ', '')
+        elif self.specific.startswith('Facebook - '):
+            self.specific = self.specific.replace('Facebook - ', '')
+        elif self.specific.startswith('Splash - '):
+            self.specific = self.specific.replace('Splash - ', '')
+        elif self.specific.startswith('IQVIA - '):
+            self.specific = self.specific.replace('IQVIA - ', '')
+        elif self.specific.startswith('Subjectwell - '):
+            self.specific = self.specific.replace('Subjectwell - ', '')
+        elif self.specific.startswith('Clinlife - '):
+            self.specific = self.specific.replace('Clinlife - ', '')
+        elif self.specific.startswith('Acurian - '):
+            self.specific = self.specific.replace('Acurian - ', '')
+        elif self.specific.startswith('C6 - '):
+            self.specific = self.specific.replace('C6 - ', '')
+        elif self.specific.startswith('Citeline - '):
+            self.specific = self.specific.replace('Citeline - ', '')
+        elif self.specific.startswith('Landing Page - '):
+            self.specific = self.specific.replace('Landing Page - ', '')
+        elif self.specific.startswith('SiteRX - '):
+            self.specific = self.specific.replace('SiteRX - ', '')
+        else:
+            self.specific = ''
+
+
+get_screens_query = "SELECT PatientStudy.PatientId, FirstName + ' ' + LastName AS Name, ProtocolNumber, ScreenDate, ItemValue, LabComment FROM PatientStudy INNER JOIN Patient ON PatientStudy.PatientId = Patient.PatientId INNER JOIN Protocol ON PatientStudy.ProtocolId = Protocol.ProtocolId INNER JOIN ApplicationList ON PatientStudy.StudyStatusId = ApplicationList.ApplicationListId WHERE CAST(ScreenDate AS DATE) >= CAST('{}' AS DATE) AND CAST(ScreenDate AS DATE) <= CAST('{}' AS DATE) AND Rollover = 0 ORDER BY ScreenDate"
+get_indications_query = "SELECT IndicationName, LeadSourceName, CAST(ReceivedDate AS DATE) AS ReceivedDate, ItemValue, IsCentral, IsLocal, IsDatabase FROM PatientIndication LEFT JOIN IndicationAdapter ON PatientIndication.IndicationId = IndicationAdapter.PM360IndicationId LEFT JOIN Indication ON IndicationAdapter.IndicationId = Indication.IndicationID LEFT JOIN LeadSourceAdapter ON PatientIndication.ReferralSourceId = LeadSourceAdapter.ReferralSourceId LEFT JOIN LeadSource on LeadSourceAdapter.LeadSourceId = LeadSource.LeadSourceId LEFT JOIN ApplicationList ON PatientIndication.ReferralSourceId = ApplicationList.ApplicationListId WHERE PatientId = {} AND PatientIndication.RowStatus = 'A' ORDER BY ReceivedDate DESC"
 
 workbook = openpyxl.Workbook()
 sheet = workbook.active
 
-sheet.append(('First', 'Last', 'Date Added', 'Lead Source', 'Specific', 'Protocol Id', 'Screen Date', 'Indication', 'Local, Central, or Database', 'Status', 'Comment'))
-for row in complete_screen:
+
+def get_time_period():
+    pattern = re.compile("\\d{1,2}/\\d{1,2}/\\d{2,4}")
+    start = ''
+    end = ''
+    while not pattern.match(start) and not pattern.match(end):
+        start = input("Enter start date (format: MM/DD/YYYY): ")
+        if start == 'test':
+            start = '1/1/2024'
+            end = datetime.now().strftime('%m/%d/%Y')
+            return start, end
+        end = input("Enter end date (format: MM/DD/YYYY): ")
+        if pattern.match(start) and end == 'today':
+            end = datetime.now().strftime('%m/%d/%Y')
+        print()
+
+    return start, end
+
+
+def get_screened_patients(start, end):
+    query = get_screens_query.format(start, end)
+    cursor.execute(query)
+
+    patients = []
+    for row in cursor.fetchall():
+        patients.append(Patient(row[0], row[1], row[2], row[3], row[4], row[5]))
+
+    return patients
+
+
+def get_indications_for_patient(patient_id):
+    query = get_indications_query.format(patient_id)
+    cursor.execute(query)
+
+    inds = []
+    for row in cursor.fetchall():
+        bucket = ''
+        if row[4] == 1:
+            bucket = 'Central'
+        elif row[5] == 1:
+            bucket = 'Local'
+        elif row[6] == 1:
+            bucket = 'Database'
+
+        inds.append(Indication(row[0], row[1], row[2], row[3], bucket))
+
+    return inds
+
+
+def add_header(data):
+    sheet.append(data)
+    for cell in sheet['1']:
+        cell.font = Font(size=13, bold=True)
+
+
+def format_data():
+    sheet.column_dimensions['A'].width = 30
+    sheet.column_dimensions['B'].width = 15
+    sheet.column_dimensions['C'].width = 16
+    sheet.column_dimensions['D'].width = 18
+    sheet.column_dimensions['E'].width = 35
+    sheet.column_dimensions['F'].width = 15
+    sheet.column_dimensions['G'].width = 26
+    sheet.column_dimensions['H'].width = 11
+    sheet.column_dimensions['I'].width = 12
+    sheet.column_dimensions['J'].width = 230
+
+    for cell in sheet['C']:
+        cell.number_format = 'YYYY/MM/DD'
+    for cell in sheet['f']:
+        cell.number_format = 'YYYY/MM/DD'
+
+    table = Table(displayName="Data", ref="A1:" + get_column_letter(sheet.max_column) + str(sheet.max_row))
+    sheet.add_table(table)
+
+
+def new_count_sheet(name):
+    workbook.create_sheet(f'Counts By {name}')
+    s = workbook[f'Counts By {name}']
+
+    return s
+
+
+def write_data(var, length):
+    add_header([var, 'Count'])
+    sheet.append([f'=_xlfn.UNIQUE(_xlfn.FILTER(Data[{var}], Data[{var}]<>""))'])
+    for i in range(2, length):
+        sheet[f'B{i}'] = f'=COUNTIF(Data[{var}],A{i})'
+        sheet[f'C{i}'] = f'=B{i}/B{length}'
+        sheet[f'c{i}'].number_format = '0.0%'
+
+    sheet.append(['Total', f'=SUM(B2:B{length - 1})'])
+    for cell in sheet[f'{length}']:
+        cell.font = Font(bold=True)
+
+
+start_date, end_date = get_time_period()
+screened_patients = get_screened_patients(start_date, end_date)
+
+unique_sources = set()
+unique_protocols = set()
+unique_indications = set()
+complete_screens = []
+for patient in screened_patients:
+    indications = get_indications_for_patient(patient.patient_id)
+
+    for ind in indications:
+        if datetime.strptime(ind.received_date, '%Y-%m-%d') <= patient.screen_date:
+            ind.parse_specific()
+            patient.set_indication(ind)
+            break
+
+    if patient.indication is not None:
+        complete_screens.append([patient.name, patient.indication.received_date, patient.indication.source,
+                                 patient.indication.specific, patient.protocol, patient.screen_date,
+                                 patient.indication.name, patient.indication.bucket, patient.study_status, patient.comment])
+        unique_sources.add(patient.indication.source)
+        unique_indications.add(patient.indication.name)
+    else:
+        complete_screens.append([patient.name, None, None, None, patient.protocol, patient.screen_date, None, None,
+                                 patient.study_status, patient.comment])
+
+    unique_protocols.add(patient.protocol)
+
+sheet.title = 'Data'
+add_header(['Patient Name', 'Date Added', 'Lead Source', 'Specific', 'Protocol', 'Screen Date', 'Indication', 'Bucket', 'Status', 'Comment'])
+for row in complete_screens:
     sheet.append(row)
+format_data()
 
-sheet.column_dimensions['A'].width = 18
-sheet.column_dimensions['B'].width = 22
-sheet.column_dimensions['C'].width = 12.5
-sheet.column_dimensions['D'].width = 14
-sheet.column_dimensions['E'].width = 18
-sheet.column_dimensions['F'].width = 35
-sheet.column_dimensions['G'].width = 13
-sheet.column_dimensions['H'].width = 26
-sheet.column_dimensions['I'].width = 25
-sheet.column_dimensions['J'].width = 16
-sheet.column_dimensions['K'].width = 230
+var_name = 'Indication'
+sheet = new_count_sheet(var_name)
+write_data(var_name, len(unique_indications) + 2)
+sheet.column_dimensions['A'].width = 30
 
-for cell in sheet['C']:
-    cell.number_format = 'YYYY/MM/DD'
-for cell in sheet['G']:
-    cell.number_format = 'YYYY/MM/DD'
+var_name = 'Lead Source'
+sheet = new_count_sheet(var_name)
+write_data(var_name, len(unique_sources) + 1)
+sheet.column_dimensions['A'].width = 15
 
-table = Table(displayName="Data", ref="A1:" + get_column_letter(sheet.max_column) + str(sheet.max_row))
-sheet.add_table(table)
+var_name = 'Protocol'
+sheet = new_count_sheet(var_name)
+write_data(var_name, len(unique_protocols) + 2)
+sheet.column_dimensions['A'].width = 38
+
+var_name = 'Bucket'
+sheet = new_count_sheet(var_name)
+write_data(var_name, 5)
+sheet.column_dimensions['A'].width = 10
 
 workbook.save('Screen Data.xlsx')
-
 os.startfile('Screen Data.xlsx')
