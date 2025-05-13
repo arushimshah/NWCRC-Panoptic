@@ -8,6 +8,16 @@ from ConnectionLoader import ConnectionLoader
 from ExcelBook import ExcelBook
 
 
+conn = ConnectionLoader()
+connection = pyodbc.connect(conn.get_connection_string())
+cursor = connection.cursor()
+query  = "EXEC sp_AppointmentReportByDay @Date=?"
+
+
+def is_date_friday(date):
+    return date.weekday() == 4
+
+
 def is_date_saturday(date):
     return date.weekday() == 5
 
@@ -43,37 +53,50 @@ def archive_previous_file(filename):
     destination = Path('./MorningAppointmentReportArchive/')
     src_file = Path(filename)
 
-    if src_file.is_file():
-        new_path = destination / filename
-        src_file.rename(new_path)
+    try:
+        if src_file.is_file():
+            new_path = destination / filename
+            src_file.rename(new_path)
+    except PermissionError:
+        print("Someone has the file open")
 
 
-conn = ConnectionLoader()
-connection = pyodbc.connect(conn.get_connection_string())
-cursor = connection.cursor()
+def next_appointments(day):
+    cursor.execute(query, day)
+    apts = cursor.fetchall()
+
+    while len(apts) < 1:
+        day = increment_date(day)
+        cursor.execute(query, day)
+        apts = cursor.fetchall()
+
+    return apts, day
+
 
 date = datetime.now()
 archive_previous_file(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
 date = increment_date(date)
 
 book = ExcelBook()
-book.name_sheet(f'{date.strftime('%m-%d-%y')}')
 
-query  = "EXEC sp_AppointmentReportByDay @Date=?"
+appointments, date = next_appointments(date)
 
-cursor.execute(query, date)
-appointments = cursor.fetchall()
-
-while len(appointments) < 1:
-    date = increment_date(date)
-    cursor.execute(query, date)
-    appointments = cursor.fetchall()
-
+book.name_sheet(f'{date.strftime('%A %m-%d-%y')}')
 book.add_header(date)
 write_appointments(appointments)
-
-
 book.format_all()
 
-book.save_as(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
-os.startfile(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
+if is_date_friday(date):
+    date = increment_date(date)
+    appointments, date = next_appointments(date)
+
+    book.new_sheet(f'{date.strftime('%A %m-%d-%y')}')
+    book.add_header(date)
+    write_appointments(appointments)
+    book.format_all()
+
+try:
+    book.save_as(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
+    os.startfile(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
+except PermissionError:
+    print("Someone has the file open, new one not generated")
