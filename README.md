@@ -70,3 +70,9 @@ This report is run by recruitment, creates an excel sheet of all leads generated
 **Run Frequency:** Weekly, Monthly  
 **EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
 There are two reports here, a monthly and a weekly. Runs for the prior period (month/week). Printed copies to be given to all people in relevant team. Weekly runs on Monday mornings, monthly on first workday of new month.
+
+## Upcoming Lab Appointments
+**Relevant Team:** Lab  
+**Run Frequency:** Weekly on Tuesday  
+**EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
+To be run and given to lab every Tuesday morning to help with lab kit inventory and ordering. Lists all appointments possibly requiring lab work.
