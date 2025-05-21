@@ -40,15 +40,21 @@ class ExcelBook4:
         self.sheet[f'A{added_row}'].font = Font(size=12, bold=True)
         self.sheet[f'A{added_row}'].alignment = Alignment(horizontal='center', vertical='center')
 
-        self.add_row(['Indication', '# of Leads', '# of Appointments', '# of Screens', '# of Randomizations', '$ Spent'])
+        if source_name == 'TrialPartners':
+            self.add_row(['Indication', '# of Leads', '# of Appointments', '# of Screens', '# of Randomizations', '$ Spent', '# Days Run'])
+        else:
+            self.add_row(['Indication', '# of Leads', '# of Appointments', '# of Screens', '# of Randomizations', '$ Spent'])
         for cell in self.sheet[f'{self.row_num - 1}']:
             cell.font = Font(size=12, bold=True)
             cell.alignment = Alignment(horizontal='center', vertical='center')
 
         return self.row_num
 
-    def add_indication(self, indication):
-        self.add_row([indication.indication_name, indication.lead_count, indication.appointment_count, indication.screen_count, indication.rando_count])
+    def add_indication(self, indication, include_price):
+        if include_price:
+            self.add_row([indication.indication_name, indication.lead_count, indication.appointment_count, indication.screen_count, indication.rando_count, f'=((1850/30)*G{self.row_num})'])
+        else:
+            self.add_row([indication.indication_name, indication.lead_count, indication.appointment_count, indication.screen_count, indication.rando_count])
 
     def add_totals(self, top_row_num):
         last_row = self.row_num - 1
@@ -104,6 +110,7 @@ class ExcelBook4:
         self.sheet.column_dimensions['D'].width = 12.5
         self.sheet.column_dimensions['E'].width = 20.5
         self.sheet.column_dimensions['F'].width = 10
+        self.sheet.column_dimensions['G'].width = 12.5
 
         for cell in self.sheet['F']:
             cell.number_format = '$#,##0.00'

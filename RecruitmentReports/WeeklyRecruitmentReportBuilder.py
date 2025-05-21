@@ -135,7 +135,10 @@ totals_rows = []
 for d in data:
     top_row = book.add_source_header(d)
     for ind in data[d]:
-        book.add_indication(data[d][ind])
+        if d == 'TrialPartners':
+            book.add_indication(data[d][ind], True)
+        else:
+            book.add_indication(data[d][ind], False)
 
     totals_rows.append(book.add_totals(top_row))
     book.add_empty()
