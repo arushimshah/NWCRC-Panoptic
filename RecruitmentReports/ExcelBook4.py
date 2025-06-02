@@ -1,10 +1,11 @@
-from datetime import datetime, timedelta
-
 import openpyxl
+from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Font, Alignment, PatternFill
 
 
 class ExcelBook4:
+    red_fill = PatternFill('solid', start_color='c24040', end_color='c24040')
+    green_fill = PatternFill('solid', start_color='4fc240', end_color='4fc240')
 
     def __init__(self):
         self.workbook = openpyxl.Workbook()
@@ -14,21 +15,14 @@ class ExcelBook4:
     def save_as(self, file_name):
         self.workbook.save(file_name)
 
-    def add_week_header(self):
-        today = datetime.now()
-        week_start = (today - timedelta(days=today.weekday())) - timedelta(days=7)
-        week_end = week_start + timedelta(days=6)
-
+    def add_week_header(self, week_start, week_end):
         self.add_row([f'Week: {week_start.strftime("%m/%d/%Y")} - {week_end.strftime("%m/%d/%Y")}'])
         self.sheet.merge_cells('A1:F1')
         self.sheet['A1'].font = Font(size=16, bold=True)
         self.sheet['A1'].alignment = Alignment(horizontal='center', vertical='center')
 
-    def add_month_header(self):
-        today = datetime.now()
-        last_month = today.replace(day=1) - timedelta(days=1)
-
-        self.add_row([f'Month: {last_month.strftime("%b %Y")}'])
+    def add_month_header(self, month):
+        self.add_row([f'Month: {month.strftime("%b %Y")}'])
         self.sheet.merge_cells('A1:F1')
         self.sheet['A1'].font = Font(size=16, bold=True)
         self.sheet['A1'].alignment = Alignment(horizontal='center', vertical='center')
@@ -56,6 +50,16 @@ class ExcelBook4:
         else:
             self.add_row([indication.indication_name, indication.lead_count, indication.appointment_count, indication.screen_count, indication.rando_count])
 
+    def add_comparison(self, diffs):
+        new_row_num = self.row_num
+
+        self.add_row(['Change since last:', diffs[0], diffs[1], diffs[2], diffs[3]])
+        self.sheet[f'A{self.row_num - 1}'].alignment = Alignment(horizontal='right')
+        self.sheet.conditional_formatting.add(f'B{new_row_num}:F{new_row_num}', CellIsRule(operator='lessThan', formula=['0'], stopIfTrue=True, fill=self.red_fill))
+        self.sheet.conditional_formatting.add(f'B{new_row_num}:F{new_row_num}', CellIsRule(operator='greaterThan', formula=['0'], stopIfTrue=True, fill=self.green_fill))
+        for cell in self.sheet[f'{self.row_num - 1}']:
+            cell.font = Font(bold=True)
+
     def add_totals(self, top_row_num):
         last_row = self.row_num - 1
         self.add_row(['Totals:', f'=SUM(B{top_row_num}:B{last_row})', f'=SUM(C{top_row_num}:C{last_row})', f'=SUM(D{top_row_num}:D{last_row})', f'=SUM(E{top_row_num}:E{last_row})', f'=SUM(F{top_row_num}:F{last_row})'])
@@ -65,7 +69,7 @@ class ExcelBook4:
 
         return self.row_num - 1
 
-    def add_grand_totals(self, totals_rows):
+    def add_grand_totals(self, totals_rows, diffs):
         leads_str = '=SUM('
         appoints_str = '=SUM('
         screen_str = '=SUM('
@@ -88,6 +92,15 @@ class ExcelBook4:
         self.sheet[f'A{self.row_num - 1}'].alignment = Alignment(horizontal='right')
         for cell in self.sheet[f'{self.row_num - 1}']:
             cell.font = Font(bold=True)
+
+        self.add_row(['Change since last:', diffs[0], diffs[1], diffs[2], diffs[3]])
+        self.sheet[f'A{self.row_num - 1}'].alignment = Alignment(horizontal='right')
+        for cell in self.sheet[f'{self.row_num - 1}']:
+            cell.font = Font(bold=True)
+        self.sheet.conditional_formatting.add(f'B{self.row_num - 1}:F{self.row_num - 1}', CellIsRule(operator='lessThan', formula=['0'], stopIfTrue=True, fill=self.red_fill))
+        self.sheet.conditional_formatting.add(f'B{self.row_num - 1}:F{self.row_num - 1}', CellIsRule(operator='greaterThan', formula=['0'], stopIfTrue=True, fill=self.green_fill))
+
+        self.add_row([''])
 
     def add_empty(self):
         self.add_row([])
