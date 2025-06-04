@@ -76,3 +76,9 @@ There are two reports here, a monthly and a weekly. Runs for the prior period (m
 **Run Frequency:** Weekly on Tuesday  
 **EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
 To be run and given to lab every Tuesday morning to help with lab kit inventory and ordering. Lists all appointments possibly requiring lab work.
+
+## Enrolling Study Status
+**Relevant Team:** Regulatory/Study-Startup  
+**Run Frequency:** On Demand - at least weekly  
+**EXE Location:** `\\nwcrc-fs01\Regulatory\Recruitment Tool`  
+Used to help track the current status of each study that is enrolling. Compliment to the manual `Regulatory recruitment tool.xlsx` in the same folder.  
