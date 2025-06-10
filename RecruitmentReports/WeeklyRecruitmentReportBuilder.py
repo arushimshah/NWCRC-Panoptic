@@ -73,18 +73,18 @@ def fill_results(raw_data):
 conn = ConnectionLoader()
 connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
-query = "EXEC sp_GetRecruitmentCountsForWeek @CompareDate=?"
+query = "EXEC sp_GetRecruitmentCountsForWeek @WeekStart=?, @WeekEnd=?"
 
 week = datetime.today() - timedelta(weeks=2)
-cursor.execute(query, week)
+week_start = week - timedelta(days=week.weekday())
+week_end = week_start + timedelta(days=6)
+cursor.execute(query, week_start, week_end)
 previous_week_data, previous_totals = fill_results(cursor.fetchall())
 
-week += timedelta(weeks=1)
-cursor.execute(query, week)
+week_start = week_start + timedelta(days=7)
+week_end = week_end + timedelta(days=7)
+cursor.execute(query, week_start, week_end)
 data, grand_totals = fill_results(cursor.fetchall())
-
-week_start = (week - timedelta(days=week.weekday()))
-week_end = week_start + timedelta(days=6)
 
 book = ExcelBook4()
 book.add_week_header(week_start, week_end)
