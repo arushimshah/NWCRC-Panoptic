@@ -4,31 +4,35 @@ import openpyxl
 import pyodbc
 from openpyxl.styles import Font, Alignment, PatternFill
 
-connection = pyodbc.connect("Driver={SQL Server};Server=NWCRC-SQL;Database=PM360Db;UID=PM360User;PWD=ilove1980#")
+from ConnectionLoader import ConnectionLoader
+
+conn = ConnectionLoader()
+connection = pyodbc.connect(conn.get_connection_string())
 cursor = connection.cursor()
 
 workbook = openpyxl.Workbook()
 sheet = workbook.active
 
-sheet.append(['Protocol Number', 'Slots', 'In Screen', 'Screen Fails', 'Randomized'])
+sheet.append(['Protocol Number', 'Indication', 'Slots', 'In Screen', 'Screen Fails', 'Randomized'])
 
-cursor.execute("SELECT * FROM rpt_EnrollingStudiesStatus ORDER BY StudyStatus")
+cursor.execute("SELECT * FROM rpt_EnrollingStudiesStatus ORDER BY IndicationName, StudyStatus")
 row_number = 2
 for row in cursor.fetchall():
-    slots = "Competitive" if row[1] == 100 else row[1]
-    sheet.append([row[0], slots, row[2], row[3], row[4]])
+    slots = "Competitive" if row[2] == 100 else row[2]
+    sheet.append([row[0], row[1], slots, row[3], row[4], row[5]])
     if row[5] == 'Pending':
         sheet[f"A{row_number}"].fill = PatternFill("solid", fgColor="FFF2CC")
-    elif row[5] == 'Rollover':
+    elif row[2] is None:
         sheet[f"A{row_number}"].fill = PatternFill("solid", fgColor="FFFF00")
     row_number += 1
 
 sheet.column_dimensions['A'].width = 35
-sheet.column_dimensions['B'].width = 12
+sheet.column_dimensions['B'].width = 27
 sheet.column_dimensions['C'].width = 12
 sheet.column_dimensions['D'].width = 12
 sheet.column_dimensions['E'].width = 12
-for cell in sheet['B']:
+sheet.column_dimensions['F'].width = 12
+for cell in sheet['C']:
     cell.alignment = Alignment(horizontal='right')
 for cell in sheet['1']:
     cell.font = Font(bold=True)
