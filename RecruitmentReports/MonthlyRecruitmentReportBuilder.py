@@ -91,7 +91,7 @@ totals_rows = []
 for source in data:
     top_row = book.add_source_header(source.source_name)
     for ind in data[source]:
-        if source == 'TrialPartners':
+        if source.source_name == 'TrialPartners':
             book.add_indication(ind, True)
         else:
             book.add_indication(ind, False)
