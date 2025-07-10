@@ -72,4 +72,16 @@ This report is run by recruitment, creates an excel sheet of all leads generated
 **Relevant Team:** Recruitment, Dr. Khan, Kimberlee  
 **Run Frequency:** Weekly, Monthly  
 **EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
-There are two reports here, a monthly and a weekly. Runs for the prior period (month/week). Printed copies to be given to all people in relevant team. Weekly runs on Monday mornings, monthly on first workday of new month.
+There are two primary reports here, a monthly and a weekly. Runs for the prior period (month/week). Printed copies to be given to all people in relevant team. Weekly runs on Monday mornings, monthly on first workday of new month. There is also a third report used for finding monthly trends in numbers. This is designed to create a pivot table in excel to create a chart for a helpful visual.
+
+## Upcoming Lab Appointments
+**Relevant Team:** Lab  
+**Run Frequency:** Weekly on Tuesday  
+**EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Reporting`  
+To be run and given to lab every Tuesday morning to help with lab kit inventory and ordering. Lists all appointments possibly requiring lab work.
+
+## Enrolling Study Status
+**Relevant Team:** Regulatory/Study-Startup  
+**Run Frequency:** On Demand - at least weekly  
+**EXE Location:** `\\nwcrc-fs01\Regulatory\Recruitment Tool`  
+Used to help track the current status of each study that is enrolling. Compliment to the manual `Regulatory recruitment tool.xlsx` in the same folder.  

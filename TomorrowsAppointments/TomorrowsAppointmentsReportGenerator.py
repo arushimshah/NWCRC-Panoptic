@@ -73,6 +73,10 @@ def next_appointments(day):
     return apts, day
 
 
+password = ""
+while password != "0404":
+    password = input("Enter password: ")
+
 date = datetime.now()
 archive_previous_file(f'Appointments{date.strftime('%m-%d-%y')}.xlsx')
 date = increment_date(date)

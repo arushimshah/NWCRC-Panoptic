@@ -19,10 +19,19 @@ class ExcelBook:
 
     def add_spacer_row(self, row_number):
         self.sheet.append([])
-        merge_str = 'A' + str(row_number) + ':L' + str(row_number)
-        self.sheet.merge_cells(merge_str)
         self.sheet['A' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
-        self.sheet.row_dimensions[row_number].height = 5
+        self.sheet['B' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['C' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['D' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['E' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['F' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['G' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['H' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['I' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['J' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['K' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet['L' + str(row_number)].fill = PatternFill(fill_type='solid', start_color='00000000', end_color='00000000')
+        self.sheet.row_dimensions[row_number].height = 4
 
     def new_sheet(self, sheet_name):
         self.workbook.create_sheet(sheet_name)
@@ -46,8 +55,9 @@ class ExcelBook:
         self.sheet.column_dimensions['G'].width = 11
         self.sheet.column_dimensions['H'].width = 10
         self.sheet.column_dimensions['I'].width = 14
+        self.sheet.column_dimensions['J'].width = 12
         self.sheet.column_dimensions['K'].width = 8
-        self.sheet.column_dimensions['I'].width = 13
+        self.sheet.column_dimensions['L'].width = 13
 
     def format_header(self):
         self.sheet.merge_cells('A1:L1')
