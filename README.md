@@ -35,6 +35,9 @@ This report highlights all the V23 appointments for GZBJ and GOA1 as these are l
 **Run Frequency:** Weekly - Thursday mornings  
 **EXE Location:** `\\nwcrc-fs01\Shared Docs\Fed-Ellis\Case Load Reports`  
 This report shows how many patients, and in which protocols, each screener and coordinator has. This is used to determine who to assign new randomizations to.
+There exists a Coordinators.txt here which is a csv of coordinator names. Add or remove names to add/remove them from the generated report.
+**CAUTION** The report will crash if a coordinator name is not found!
+
 
 ## Duplicate Patient Finder
 **Relevant Team:** Leadership  

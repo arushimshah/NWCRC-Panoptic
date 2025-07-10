@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}UDS Match Resolution{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">UDS Test Match Resolution</h1>
+        <p class="lead">Resolve unmatched tests and multiple patient matches to ensure accurate test reporting.</p>
+    </div>
+</div>
+
+<!-- Tabs for different match types -->
+<ul class="nav nav-tabs mb-4" id="matchTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="unmatched-tab" data-bs-toggle="tab" data-bs-target="#unmatched" type="button" role="tab" aria-controls="unmatched" aria-selected="true">
+            <i class="fas fa-question-circle me-1"></i>Unmatched Tests
+            {% if unmatched_tests|length > 0 %}
+            <span class="badge bg-warning text-dark ms-1">{{ unmatched_tests|length }}</span>
+            {% endif %}
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="multiple-tab" data-bs-toggle="tab" data-bs-target="#multiple" type="button" role="tab" aria-controls="multiple" aria-selected="false">
+            <i class="fas fa-users me-1"></i>Multiple Matches
+            {% if multiple_match_tests|length > 0 %}
+            <span class="badge bg-warning text-dark ms-1">{{ multiple_match_tests|length }}</span>
+            {% endif %}
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="matchTabsContent">
+    <!-- Unmatched Tests -->
+    <div class="tab-pane fade show active" id="unmatched" role="tabpanel" aria-labelledby="unmatched-tab">
+        <div id="unmatched-container">
+            {% if unmatched_tests|length > 0 %}
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>{{ unmatched_tests|length }}</strong> tests could not be matched to patients. Search for the correct patient to resolve these tests.
+                </div>
+                
+                <!-- Search box for resolving unmatched tests -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-search me-2"></i>Patient Search
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" class="form-control form-control-lg" id="patient-search-input" placeholder="Search by name or ID (min 3 characters)" autocomplete="off">
+                        </div>
+                        <div id="patient-search-results"></div>
+                    </div>
+                </div>
+                
+                <!-- List of unmatched tests -->
+                {% for test in unmatched_tests %}
+                <div class="card mb-3 unmatched-card" id="unmatched-{{ test.id }}">
+                    <div class="card-header">
+                        <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-vial me-2"></i>Unmatched Test #{{ test.id }}
+                            </span>
+                            <span class="badge bg-warning text-dark">
+                                {{ test.created_at|format_datetime }}
+                            </span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Test details -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Patient Initials:</strong> {{ test.patient_initials }}</p>
+                                <p class="mb-1"><strong>Birth Year:</strong> 19{{ test.birth_year_digits }}</p>
+                                <p class="mb-0"><strong>Test Type:</strong> {{ test.test_type }}</p>
+                                {% if test.protocol_id %}
+                                <p class="mb-0"><strong>Protocol ID:</strong> {{ test.protocol_id }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <p class="mb-1"><strong>Positive Substances ({{ test.positive_count }}):</strong></p>
+                                {% if test.positive_substances|length > 0 %}
+                                <div class="d-flex flex-wrap">
+                                    {% for substance in test.positive_substances %}
+                                    <span class="badge bg-danger me-2 mb-2 p-2">{{ substance }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-success">All tests negative</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Resolution form -->
+                        <form class="unmatched-resolution-form">
+                            <input type="hidden" name="unmatched_test_id" value="{{ test.id }}">
+                            <input type="hidden" name="patient_id" value="">
+                            
+                            <div class="selected-patient-container alert alert-primary d-none">
+                                <p><strong>Selected Patient:</strong> <span class="selected-patient"></span></p>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-primary resolve-btn" onclick="resolveUnmatchedTest({{ test.id }}, this.form.patient_id.value)" disabled>
+                                    <i class="fas fa-check me-1"></i>Resolve
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>No unmatched tests to resolve.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Multiple Matches -->
+    <div class="tab-pane fade" id="multiple" role="tabpanel" aria-labelledby="multiple-tab">
+        <div id="multiple-match-container">
+            {% if multiple_match_tests|length > 0 %}
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>{{ multiple_match_tests|length }}</strong> tests have multiple potential patient matches. Select the correct patient for each test.
+                </div>
+                
+                <!-- List of multiple match tests -->
+                {% for test in multiple_match_tests %}
+                <div class="card mb-3 multiple-match-card" id="multiple-match-{{ test.id }}">
+                    <div class="card-header">
+                        <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-users me-2"></i>Multiple Matches Test #{{ test.id }}
+                            </span>
+                            <span class="badge bg-warning text-dark">
+                                {{ test.created_at|format_datetime }}
+                            </span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Test details -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Patient Initials:</strong> {{ test.patient_initials }}</p>
+                                <p class="mb-1"><strong>Birth Year:</strong> 19{{ test.birth_year_digits }}</p>
+                                <p class="mb-0"><strong>Test Type:</strong> {{ test.test_type }}</p>
+                                {% if test.protocol_id %}
+                                <p class="mb-0"><strong>Protocol ID:</strong> {{ test.protocol_id }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <p class="mb-1"><strong>Positive Substances ({{ test.positive_count }}):</strong></p>
+                                {% if test.positive_substances|length > 0 %}
+                                <div class="d-flex flex-wrap">
+                                    {% for substance in test.positive_substances %}
+                                    <span class="badge bg-danger me-2 mb-2 p-2">{{ substance }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-success">All tests negative</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Potential matches -->
+                        <div class="mb-3">
+                            <h6>Potential Patient Matches ({{ test.potential_matches|length }}):</h6>
+                            <div class="list-group">
+                                {% for patient in test.potential_matches %}
+                                <button type="button" class="list-group-item list-group-item-action potential-match" 
+                                    data-patient-id="{{ patient.patient_id }}" 
+                                    data-patient-name="{{ patient.first_name }} {{ patient.last_name }}">
+                                    <strong>{{ patient.last_name }}, {{ patient.first_name }}</strong>
+                                    <br>
+                                    <small>DOB: {{ patient.date_of_birth }} | ID: {{ patient.patient_id }}</small>
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Resolution form -->
+                        <form class="multiple-match-resolution-form">
+                            <input type="hidden" name="multiple_match_id" value="{{ test.id }}">
+                            <input type="hidden" name="selected_patient_id" value="">
+                            
+                            <div class="selected-patient-container alert alert-primary d-none">
+                                <p><strong>Selected Patient:</strong> <span class="selected-patient"></span></p>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-primary resolve-btn" onclick="resolveMultipleMatch({{ test.id }}, this.form.selected_patient_id.value)" disabled>
+                                    <i class="fas fa-check me-1"></i>Resolve
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>No multiple match tests to resolve.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Enable/disable resolve buttons based on patient selection
+        $('input[name="patient_id"], input[name="selected_patient_id"]').on('change', function() {
+            const form = $(this).closest('form');
+            const resolveButton = form.find('.resolve-btn');
+            
+            if ($(this).val()) {
+                resolveButton.prop('disabled', false);
+            } else {
+                resolveButton.prop('disabled', true);
+            }
+        });
+        
+        // Handle clicking on potential match in multiple match cards
+        $('.potential-match').on('click', function() {
+            const patientId = $(this).data('patient-id');
+            const patientName = $(this).data('patient-name');
+            const form = $(this).closest('.card').find('form');
+            
+            form.find('input[name="selected_patient_id"]').val(patientId).trigger('change');
+            form.find('.selected-patient').text(patientName);
+            form.find('.selected-patient-container').removeClass('d-none');
+            
+            // Highlight selected match
+            $(this).siblings().removeClass('active');
+            $(this).addClass('active');
+        });
+        
+        // Enable tooltip for patient search
+        new bootstrap.Tooltip(document.getElementById('patient-search-input'), {
+            title: 'Search by name, ID, or DOB',
+            placement: 'top'
+        });
+        
+        // Watch for unmatched patient search results
+        $('#patient-search-input').on('input', function() {
+            // Reset all resolution forms if search text is cleared
+            if (!this.value.trim()) {
+                $('.unmatched-resolution-form').each(function() {
+                    $(this).find('input[name="patient_id"]').val('');
+                    $(this).find('.selected-patient-container').addClass('d-none');
+                    $(this).find('.resolve-btn').prop('disabled', true);
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

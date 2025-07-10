@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}UDS Test Entry{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Styles specific to test entry */
+    body {
+        touch-action: manipulation;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    
+    .substance-btn {
+        width: 100%;
+        height: 120px;
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        border-radius: 1rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border: none;
+        background-color: #f8f9fa;
+        color: #6c757d;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .substance-btn .code {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .substance-btn .name {
+        font-size: 1rem;
+        font-weight: 400;
+    }
+    
+    .substance-btn.active {
+        background-color: #dc3545;
+        color: white;
+        transform: scale(0.98);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .substance-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .numpad-btn {
+        height: 70px;
+        font-size: 1.8rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        border: 2px solid #dee2e6;
+        background-color: white;
+        color: #2c3e50;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .patient-form {
+        border-radius: 1rem;
+        padding: 20px;
+        background-color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .submit-button {
+        height: 80px;
+        font-size: 1.5rem;
+        border-radius: 1rem;
+        background-color: #2ecc71;
+        border-color: #2ecc71;
+        font-weight: 600;
+        margin-top: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .submit-button:hover, .submit-button:focus {
+        background-color: #27ae60;
+        border-color: #27ae60;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .input-label {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+    
+    .input-field {
+        font-size: 1.5rem;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border: 2px solid #dee2e6;
+        margin-bottom: 1rem;
+    }
+    
+    .toggle-container {
+        display: flex;
+        margin-bottom: 1.5rem;
+    }
+    
+    .toggle-button {
+        flex: 1;
+        height: 60px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border: 2px solid #dee2e6;
+        background-color: white;
+        color: #6c757d;
+    }
+    
+    .toggle-button:first-child {
+        border-radius: 0.5rem 0 0 0.5rem;
+    }
+    
+    .toggle-button:last-child {
+        border-radius: 0 0.5rem 0.5rem 0;
+    }
+    
+    .toggle-button.active {
+        background-color: #3498db;
+        border-color: #3498db;
+        color: white;
+    }
+    
+    /* Responsive tweaks */
+    @media (max-width: 768px) {
+        .substance-btn {
+            height: 100px;
+            font-size: 1.2rem;
+        }
+        
+        .substance-btn .code {
+            font-size: 1.5rem;
+        }
+        
+        .numpad-btn {
+            height: 60px;
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">UDS Test Entry</h1>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Substance Buttons (Left Side) -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-vial me-2"></i>Substance Selection
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Select substances that tested <strong>positive</strong>. All substances default to negative.</p>
+                
+                <div class="row substance-container" data-substances='{{ substances|tojson }}'>
+                    {% for substance in substances %}
+                    <div class="col-6 col-sm-4 col-lg-3">
+                        <button class="substance-btn" data-substance="{{ substance }}">
+                            <span class="code">{{ substance }}</span>
+                            <span class="name">
+                                {% if substance == 'MET' %}Methamphetamine
+                                {% elif substance == 'MOP' %}Morphine
+                                {% elif substance == 'MTD' %}Methadone
+                                {% elif substance == 'OXY' %}Oxycodone
+                                {% elif substance == 'PCP' %}Phencyclidine
+                                {% elif substance == 'THC' %}Cannabis
+                                {% elif substance == 'AMP' %}Amphetamine
+                                {% elif substance == 'BAR' %}Barbiturates
+                                {% elif substance == 'BUP' %}Buprenorphine
+                                {% elif substance == 'BZO' %}Benzodiazepines
+                                {% elif substance == 'COC' %}Cocaine
+                                {% elif substance == 'MDMA' %}Ecstasy
+                                {% else %}{{ substance }}
+                                {% endif %}
+                            </span>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between">
+                        <span>
+                            <span class="substance-indicator bg-secondary"></span> Negative
+                        </span>
+                        <span>
+                            <span class="substance-indicator bg-danger"></span> Positive
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Patient Information (Right Side) -->
+    <div class="col-md-6">
+        <div class="card mb-4 patient-form">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Patient Identification
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="patient-form">
+                    <div class="mb-3">
+                        <label for="patient-initials" class="form-label">Patient Initials</label>
+                        <input type="text" class="form-control form-control-lg" id="patient-initials" placeholder="JD" maxlength="5" required>
+                        <div class="form-text">Enter the patient's first and last initial (e.g., JD for John Doe)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="input-label">Test Type</label>
+                        <div class="toggle-container">
+                            <button type="button" class="toggle-button active" id="test-type-screen">SCREEN</button>
+                            <button type="button" class="toggle-button" id="test-type-protocol">PROTOCOL</button>
+                            <input type="hidden" name="test-type" id="test-type-input" value="SCREEN">
+                        </div>
+                    </div>
+                    
+                    <!-- Protocol Dropdown (only visible for PROTOCOL test type) -->
+                    <div class="mb-3 protocol-section" style="display: none;">
+                        <label for="protocol-select" class="form-label">Protocol</label>
+                        <select class="form-select form-select-lg" id="protocol-select">
+                            <option value="" selected disabled>Select Protocol</option>
+                            {% for protocol in protocols %}
+                            <option value="{{ protocol.id }}">{{ protocol.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="birth-year-digits" class="form-label">Last 2 Digits of Birth Year</label>
+                        <input type="text" class="form-control form-control-lg" id="birth-year-digits" placeholder="80" maxlength="2" required>
+                        <div class="form-text">Enter the last two digits of the patient's birth year (e.g., 80 for 1980)</div>
+                    </div>
+                    
+                    <!-- Custom Numpad for Birth Year -->
+                    <div class="row justify-content-center mb-3">
+                        <div class="col-auto">
+                            <div class="numpad">
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="1">1</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="2">2</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="3">3</button>
+                                </div>
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="4">4</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="5">5</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="6">6</button>
+                                </div>
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="7">7</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="8">8</button>
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="9">9</button>
+                                </div>
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-secondary numpad-btn" data-digit="0">0</button>
+                                    <button type="button" class="btn btn-danger numpad-btn" data-digit="clear">
+                                        <i class="fas fa-backspace"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn submit-button">SUBMIT RESULTS</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Showing Results -->
+<div class="modal fade" id="results-modal" tabindex="-1" aria-labelledby="results-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="results-modal-label">Test Results Submitted</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="results-modal-content">
+                <!-- Will be populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="new-test-btn">New Test</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Multiple Matches -->
+<div class="modal fade" id="multiple-matches-modal" tabindex="-1" aria-labelledby="multiple-matches-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="multiple-matches-label">Multiple Patient Matches Found</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Multiple patients match the provided identifiers. The test results have been saved for later resolution.</p>
+                <div id="multiple-matches-content">
+                    <!-- Will be populated dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="multiple-matches-new-test-btn">New Test</button>
+                <a href="{{ url_for('patient_match.match_resolution_page') }}" class="btn btn-secondary">Go to Match Resolution</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Store substance results
+        const substanceResults = {};
+        
+        // Get substances from data attribute
+        const substances = JSON.parse($('.substance-container').attr('data-substances'));
+        
+        // Initialize all substances to false (negative)
+        substances.forEach(substance => {
+            substanceResults[substance] = false;
+        });
+        
+        // Toggle substance buttons
+        $('.substance-btn').on('click', function() {
+            const substance = $(this).data('substance');
+            $(this).toggleClass('active');
+            substanceResults[substance] = $(this).hasClass('active');
+        });
+        
+        // Toggle test type buttons
+        $('#test-type-screen, #test-type-protocol').on('click', function() {
+            // Remove active class from all toggle buttons
+            $('.toggle-button').removeClass('active');
+            
+            // Add active class to clicked button
+            $(this).addClass('active');
+            
+            // Update hidden input value
+            const testType = $(this).attr('id') === 'test-type-screen' ? 'SCREEN' : 'PROTOCOL';
+            $('#test-type-input').val(testType);
+            
+            // Show/hide protocol dropdown based on test type
+            if (testType === 'PROTOCOL') {
+                $('.protocol-section').show();
+            } else {
+                $('.protocol-section').hide();
+            }
+        });
+        
+        // Numpad functionality
+        $('.numpad-btn').on('click', function() {
+            const digit = $(this).data('digit');
+            const currentValue = $('#birth-year-digits').val();
+            
+            if (digit === 'clear') {
+                $('#birth-year-digits').val('');
+            } else if (currentValue.length < 2) {
+                $('#birth-year-digits').val(currentValue + digit);
+            }
+        });
+        
+        // Form submission
+        $('#patient-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const patientInitials = $('#patient-initials').val().toUpperCase();
+            const birthYearDigits = $('#birth-year-digits').val();
+            const testType = $('#test-type-input').val();
+            const protocolId = testType === 'PROTOCOL' ? $('#protocol-select').val() : null;
+            
+            // Validate
+            if (!patientInitials) {
+                alert('Please enter patient initials');
+                return;
+            }
+            
+            if (!birthYearDigits || birthYearDigits.length !== 2) {
+                alert('Please enter last 2 digits of birth year');
+                return;
+            }
+            
+            if (testType === 'PROTOCOL' && !protocolId) {
+                alert('Please select a protocol');
+                return;
+            }
+            
+            // Prepare data for submission
+            const data = {
+                patientInitials: patientInitials,
+                birthYearDigits: birthYearDigits,
+                testType: testType,
+                substanceResults: substanceResults
+            };
+            
+            if (testType === 'PROTOCOL') {
+                data.protocolId = protocolId;
+            }
+            
+            // Submit data
+            $.ajax({
+                url: "{{ url_for('test_entry.submit_test') }}",
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    // Handle response based on status
+                    if (response.status === 'exact_match') {
+                        // Show success message
+                        $('#results-modal-content').html(`
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>${response.message}
+                            </div>
+                            <p>
+                                <strong>Patient:</strong> ${response.data.patient.first_name} ${response.data.patient.last_name}<br>
+                                <strong>DOB:</strong> ${response.data.patient.date_of_birth}
+                            </p>
+                        `);
+                        $('#results-modal').modal('show');
+                    } else if (response.status === 'multiple_matches') {
+                        // Show multiple matches modal
+                        $('#multiple-matches-content').html(`
+                            <p>
+                                <strong>Patient Identifiers:</strong> ${patientInitials}-${birthYearDigits}<br>
+                                <strong>Test Type:</strong> ${testType}<br>
+                                <strong>Matches Found:</strong> ${response.data.matches.length}
+                            </p>
+                            <p class="text-info">
+                                <i class="fas fa-info-circle me-1"></i>
+                                This test has been saved in the system. You can resolve it later in the Match Resolution screen.
+                            </p>
+                        `);
+                        $('#multiple-matches-modal').modal('show');
+                    } else if (response.status === 'no_match') {
+                        // Show no match message
+                        $('#results-modal-content').html(`
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>${response.message}
+                            </div>
+                            <p class="text-info">
+                                <i class="fas fa-info-circle me-1"></i>
+                                This test has been saved in the system. You can resolve it later in the Match Resolution screen.
+                            </p>
+                        `);
+                        $('#results-modal').modal('show');
+                    } else if (response.status === 'error') {
+                        // Show error message
+                        $('#results-modal-content').html(`
+                            <div class="alert alert-danger">
+                                <i class="fas fa-times-circle me-2"></i>${response.message}
+                            </div>
+                        `);
+                        $('#results-modal').modal('show');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Show error
+                    $('#results-modal-content').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-times-circle me-2"></i>An error occurred: ${error}
+                        </div>
+                        <p>Please try again or contact support if the issue persists.</p>
+                    `);
+                    $('#results-modal').modal('show');
+                }
+            });
+        });
+        
+        // New test button resets the form
+        $('#new-test-btn, #multiple-matches-new-test-btn').on('click', function() {
+            // Reset form
+            $('#patient-form')[0].reset();
+            
+            // Reset substance buttons
+            $('.substance-btn').removeClass('active');
+            
+            // Reset substance results
+            substances.forEach(substance => {
+                substanceResults[substance] = false;
+            });
+            
+            // Hide protocol section if needed
+            $('.protocol-section').hide();
+        });
+    });
+</script>
+{% endblock %}
