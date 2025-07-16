@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import openpyxl
 import pyodbc
 from openpyxl.styles import Font, Alignment, Border, Side
+from openpyxl.worksheet.pagebreak import Break
 from ConnectionLoader import ConnectionLoader
 
 conn = ConnectionLoader()
@@ -34,10 +35,8 @@ thin_border = Border(
 current_row = 1
 
 for idx, (provider, data_rows) in enumerate(provider_data.items()):
-    
     if idx > 0:
-        current_row += 4  
-
+        current_row += 4
 
     title_text = f"{provider}'s appointments for week of {start_date.strftime('%m-%d-%y')}"
     sheet.merge_cells(start_row=current_row, start_column=1, end_row=current_row, end_column=8)
@@ -51,6 +50,7 @@ for idx, (provider, data_rows) in enumerate(provider_data.items()):
         cell = sheet.cell(row=current_row, column=col_num, value=header)
         cell.font = Font(bold=True)
         cell.alignment = Alignment(horizontal='center')
+    header_row_index = current_row
     current_row += 1
 
     for row in data_rows:
@@ -60,12 +60,15 @@ for idx, (provider, data_rows) in enumerate(provider_data.items()):
             row[1] if len(row) > 1 else "",
             row[2] if len(row) > 2 else "",
             row[4] if len(row) > 4 else "",
-            "", "", ""  
+            "", "", ""
         ]
         for col_num, value in enumerate(values, 1):
             cell = sheet.cell(row=current_row, column=col_num, value=value)
             cell.border = thin_border
         current_row += 1
+
+    if idx < len(provider_data) - 1:
+        sheet.row_breaks.append(Break(id=current_row - 1))
 
 sheet.column_dimensions['A'].width = 25
 sheet.column_dimensions['B'].width = 13
@@ -88,4 +91,4 @@ file_name = f'FollowUpAppointments_{start_date.strftime("%m-%d-%y")}.xlsx'
 workbook.save(file_name)
 os.startfile(file_name)
 
-print("Sheets in workbook:", workbook.sheetnames)
+
