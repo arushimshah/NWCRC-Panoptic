@@ -22,7 +22,7 @@ class LeadSourceData:
         return False
 
     def __hash__(self):
-        return self.source_name.__hash__()
+        return self.source_name.__hash__() if self.source_name else 0
 
 
 class Indication:
@@ -57,15 +57,15 @@ def fill_results(raw_data):
 
     for source in results:
         for indication in results[source]:
-            source.total_leads += indication.lead_count if indication.lead_count else 0
-            source.total_appointments += indication.appointment_count if indication.appointment_count else 0
-            source.total_screens += indication.screen_count if indication.screen_count else 0
-            source.total_randos += indication.rando_count if indication.rando_count else 0
+            source.total_leads += indication.lead_count or 0
+            source.total_appointments += indication.appointment_count or 0
+            source.total_screens += indication.screen_count or 0
+            source.total_randos += indication.rando_count or 0
 
-            grand_total_leads += indication.lead_count if indication.lead_count else 0
-            grand_total_appointments += indication.appointment_count if indication.appointment_count else 0
-            grand_total_screens += indication.screen_count if indication.screen_count else 0
-            grand_total_randos += indication.rando_count if indication.rando_count else 0
+            grand_total_leads += indication.lead_count or 0
+            grand_total_appointments += indication.appointment_count or 0
+            grand_total_screens += indication.screen_count or 0
+            grand_total_randos += indication.rando_count or 0
 
     return results, [grand_total_leads, grand_total_appointments, grand_total_screens, grand_total_randos]
 
@@ -86,38 +86,98 @@ week_end = week_end + timedelta(days=7)
 cursor.execute(query, week_start, week_end)
 data, grand_totals = fill_results(cursor.fetchall())
 
+facebook_spend = {}
+for source in data:
+    if source.source_name and "facebook" in source.source_name.lower():
+        for ind in data[source]:
+            prompt = f"Enter $ spent (*{source.source_name} – {ind.indication_name}*): $"
+            while True:
+                try:
+                    amount = float(input(prompt))
+                    facebook_spend[(source.source_name, ind.indication_name)] = amount
+                    break
+                except ValueError:
+                    print("Invalid number. Please enter a valid amount.")
+
+while True:
+    try:
+        prev_fb_total = float(input("Enter total $ spent on Facebook last week: $"))
+        break
+    except ValueError:
+        print("Invalid input. Please enter a valid amount.")
+
+this_week_fb_total = sum(facebook_spend.values())
+change_in_fb_spend = this_week_fb_total - prev_fb_total
+
+trialpartners_days_run = {}
+for source in data:
+    if source.source_name and "trialpartners" in source.source_name.lower():
+        for ind in data[source]:
+            prompt = f"Enter # of days run for (*{source.source_name} – {ind.indication_name}*): "
+            while True:
+                try:
+                    days = int(input(prompt))
+                    trialpartners_days_run[(source.source_name, ind.indication_name)] = days
+                    break
+                except ValueError:
+                    print("Invalid number. Please enter a valid integer.")
+
 book = ExcelBook4()
 book.add_week_header(week_start, week_end)
 
 totals_rows = []
 for source in data:
-    top_row = book.add_source_header(source.source_name)
+    top_row = book.add_source_header(source.source_name or "Unknown")
+
+    is_facebook = source.source_name and "facebook" in source.source_name.lower()
+    is_trialpartners = source.source_name and "trialpartners" in source.source_name.lower()
+
     for ind in data[source]:
-        if source.source_name == 'TrialPartners':
-            book.add_indication(ind, True)
-        else:
-            book.add_indication(ind, False)
+        key = (source.source_name, ind.indication_name)
+        fb_spent = facebook_spend.get(key)
+        days_run = trialpartners_days_run.get(key)
+        include_price = is_trialpartners
 
-    diff = []
+        book.add_indication(ind, include_price, fb_spent=fb_spent, days_run=days_run)
 
-    if previous_week_data.keys().__contains__(source):
-        previous_week_source = list(previous_week_data.keys())[list(previous_week_data.keys()).index(source)]
-        diff = [source.total_leads - previous_week_source.total_leads, source.total_appointments - previous_week_source.total_appointments, source.total_screens - previous_week_source.total_screens, source.total_randos - previous_week_source.total_randos]
+    previous_week_source = next((s for s in previous_week_data if s == source), None)
+
+    if previous_week_source:
+        diff = [
+            source.total_leads - previous_week_source.total_leads,
+            source.total_appointments - previous_week_source.total_appointments,
+            source.total_screens - previous_week_source.total_screens,
+            source.total_randos - previous_week_source.total_randos
+        ]
     else:
-        diff = [source.total_leads, source.total_appointments, source.total_screens, source.total_randos]
+        diff = [
+            source.total_leads,
+            source.total_appointments,
+            source.total_screens,
+            source.total_randos
+        ]
 
     totals_rows.append(book.add_totals(top_row))
-    book.add_comparison(diff)
+
+    if is_facebook:
+        book.add_comparison(diff, change_in_spend=change_in_fb_spend)
+    else:
+        book.add_comparison(diff)
+
     book.add_empty()
     book.add_spacer()
     book.add_empty()
 
-total_diffs = [grand_totals[0] - previous_totals[0], grand_totals[1] - previous_totals[1], grand_totals[2] - previous_totals[2], grand_totals[3] - previous_totals[3]]
+total_diffs = [
+    grand_totals[0] - previous_totals[0],
+    grand_totals[1] - previous_totals[1],
+    grand_totals[2] - previous_totals[2],
+    grand_totals[3] - previous_totals[3]
+]
 
 book.add_grand_totals(totals_rows, total_diffs)
 book.format_all()
 
-file_name = f'WeeklyRecruitmentReport{datetime.strftime(week_start, '%m%d%y')}-{datetime.strftime(week_end, '%m%d%y')}.xlsx'
-
+file_name = f'WeeklyRecruitmentReport{datetime.strftime(week_start, "%m%d%y")}-{datetime.strftime(week_end, "%m%d%y")}.xlsx'
 book.save_as(file_name)
 os.startfile(file_name)

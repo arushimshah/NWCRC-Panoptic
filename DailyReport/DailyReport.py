@@ -5,59 +5,54 @@ from GetNewPatientApptCount import get_prescreen_count
 from GetNewPatientTransportAppts import *
 
 
+def is_date_monday(date):
+    return date.weekday() == 0
+
+def is_date_tuesday(date):
+    return date.weekday() == 1
+
+def is_date_wednesday(date):
+    return date.weekday() == 2
+
+def is_date_thursday(date):
+    return date.weekday() == 3
+
 def is_date_friday(date):
     return date.weekday() == 4
 
-
-def is_date_saturday(date):
-    return date.weekday() == 5
-
-
-def is_date_sunday(date):
-    return date.weekday() == 6
-
-
-def increment_date(date):
-    date += timedelta(days=1)
-
-    if is_date_saturday(date):
-        date += timedelta(days=2)
-    elif is_date_sunday(date):
-        date += timedelta(days=1)
-
-    return date
-
-
 runtime = datetime.now()
-if runtime.hour > 14:
-    runtime = increment_date(runtime)
+report = ""
 
-report = f"***** Report for {runtime.strftime('%A %m/%d')} *****\n\n"
+if is_date_monday(runtime):
+    target_dates = [runtime + timedelta(days=1)]
+elif is_date_tuesday(runtime):
+    target_dates = [runtime + timedelta(days=1)]
+elif is_date_wednesday(runtime):
+    target_dates = [runtime + timedelta(days=1)]
+elif is_date_thursday(runtime):
+    target_dates = [runtime + timedelta(days=1), runtime + timedelta(days=4)]
+elif is_date_friday(runtime):
+    target_dates = [runtime, runtime + timedelta(days=3)]
+else:
+    report = f"No report needed today ({runtime.strftime('%A')}).\n"
+    with open('daily_report.txt', 'w') as file:
+        file.write(report)
+    os.startfile('daily_report.txt')
+    exit()
 
-report += get_prescreen_count(runtime)
-report += '\n\n\n'
+for date in target_dates:
+    report += f"***** Report for {date.strftime('%A %m/%d')} *****\n\n"
+    report += get_prescreen_count(date)
+    report += '\n\n'
 
-first_transport = get_transportation_for(runtime)
-for patient in first_transport:
-    report += patient + '\n'
-report += '\n'
+    if is_date_friday(date):
+        transport = get_friday_transport(date)
+    else:
+        transport = get_transportation_for(date)
 
-next_date = increment_date(runtime)
-
-if is_date_friday(next_date):
-    friday_transport = get_friday_transport(next_date)
-    for patient in friday_transport:
+    for patient in transport:
         report += patient + '\n'
     report += '\n'
-    next_date = increment_date(next_date)
-
-next_transport = get_transportation_for(next_date)
-while len(next_transport) <= 1:
-    next_date = increment_date(runtime)
-    next_transport = get_transportation_for(next_date)
-
-for patient in next_transport:
-    report += patient + '\n'
 
 with open('daily_report.txt', 'w') as file:
     file.write(report)
