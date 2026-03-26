@@ -173,3 +173,9 @@ cython_debug/
 *.txt
 *.xlsx
 secrets.json
+# Files with hardcoded credentials
+DailyReport/ConnectionLoader.py
+
+# Build artifacts
+*.exe
+*_extracted/
